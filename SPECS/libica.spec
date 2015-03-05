@@ -1,13 +1,13 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
-Version: 2.3.0
-Release: 3%{?dist}
+Version: 2.4.2
+Release: 1%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: http://sourceforge.net/projects/opencryptoki/
-Source0: http://downloads.sourceforge.net/opencryptoki/%{name}-%{version}.tar.gz
+Source0: http://downloads.sourceforge.net/opencryptoki/%{name}-%{version}.tgz
 # soname backwards compatibility
-Patch0: %{name}-2.3-version.patch
+Patch0: %{name}-2.4-version.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -39,9 +39,6 @@ IBM zSeries.
 # fix EOLs
 sed -i -e 's/\r//g' LICENSE
 
-# cleanup source archive
-rm src/*.o src/*.la
-
 sh ./bootstrap.sh
 
 
@@ -66,6 +63,7 @@ rm $RPM_BUILD_ROOT%{_libdir}/libica.la
 %{_bindir}/icainfo
 %{_bindir}/icastats
 %{_libdir}/libica-2.0.so
+%{_mandir}/man1/*.1*
 
 %files devel
 %{_includedir}/*
@@ -73,6 +71,10 @@ rm $RPM_BUILD_ROOT%{_libdir}/libica.la
 
 
 %changelog
+* Mon Sep 01 2014 Dan Horák <dan[at]danny.cz> - 2.4.2-1
+- updated to 2.4.2 (#1088556)
+- Resolves: #1066014, #1088556
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.3.0-3
 - Mass rebuild 2014-01-24
 
@@ -85,7 +87,7 @@ rm $RPM_BUILD_ROOT%{_libdir}/libica.la
 * Thu Feb 14 2013 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 2.2.0-2
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_19_Mass_Rebuild
 
-* Fri Aug 16 2012 Dan Horák <dan[at]danny.cz> - 2.2.0-1
+* Fri Aug 17 2012 Dan Horák <dan[at]danny.cz> - 2.2.0-1
 - updated to 2.2.0
 
 * Thu Jul 19 2012 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 2.1.1-2
@@ -110,7 +112,7 @@ rm $RPM_BUILD_ROOT%{_libdir}/libica.la
 - Do not use sigill to wrap all HW instructions (#665401)
 - updated to 2.0.4
 
-* Tue Nov  8 2010 Dan Horák <dhorak@redhat.com> - 2.0.3-3
+* Tue Nov  9 2010 Dan Horák <dhorak@redhat.com> - 2.0.3-3
 - Fix the return value of old_api_sha_test() in libica_sha1_test (#624005)
 - Use the right buffer length when operating in 32-bit mode (#640035)
 - Resolves: #624005, #640035
