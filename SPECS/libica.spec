@@ -1,13 +1,18 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
-Version: 2.4.2
-Release: 1%{?dist}
+Version: 2.6.2
+Release: 4%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: http://sourceforge.net/projects/opencryptoki/
 Source0: http://downloads.sourceforge.net/opencryptoki/%{name}-%{version}.tgz
 # soname backwards compatibility
-Patch0: %{name}-2.4-version.patch
+Patch0: %{name}-2.6-version.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1340719
+Patch1: %{name}-2.6.2-init.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1360835
+# backported from https://sourceforge.net/p/opencryptoki/libica/ci/3bcd3efb0aff364515ab9b3c39dd68fbbb1534d0/
+Patch2: %{name}-2.6.2-rng-perf.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -35,9 +40,8 @@ IBM zSeries.
 %setup -q -n %{name}-%{version}
 
 %patch0 -p1 -b .version
-
-# fix EOLs
-sed -i -e 's/\r//g' LICENSE
+%patch1 -p1 -b .init
+%patch2 -p1 -b .rng-perf
 
 sh ./bootstrap.sh
 
@@ -71,6 +75,22 @@ rm $RPM_BUILD_ROOT%{_libdir}/libica.la
 
 
 %changelog
+* Fri Aug 12 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-4
+- Rebuild
+- Related: #1360835
+
+* Thu Jul 28 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-3
+- Fix RNG performance degradation after rebase to 2.6.2 (#1360835)
+- Resolves: #1360835
+
+* Mon May 30 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-2
+- Fix initialization of s390 hardware switches (#1340719)
+- Resolves: #1340719
+
+* Fri May 06 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-1
+- Rebased to 2.6.2 (#1274390)
+- Resolves: #1168190, #1274390
+
 * Mon Sep 01 2014 Dan Horák <dan[at]danny.cz> - 2.4.2-1
 - updated to 2.4.2 (#1088556)
 - Resolves: #1066014, #1088556
