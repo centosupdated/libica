@@ -1,7 +1,7 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
 Version: 2.6.2
-Release: 4%{?dist}
+Release: 4%{?dist}.1
 License: CPL
 Group: System Environment/Libraries
 URL: http://sourceforge.net/projects/opencryptoki/
@@ -13,6 +13,9 @@ Patch1: %{name}-2.6.2-init.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1360835
 # backported from https://sourceforge.net/p/opencryptoki/libica/ci/3bcd3efb0aff364515ab9b3c39dd68fbbb1534d0/
 Patch2: %{name}-2.6.2-rng-perf.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1395393
+# https://sourceforge.net/p/opencryptoki/libica/ci/eeb40e5aea7dd36580629e6b17cd7f03fb62549c/
+Patch3: %{name}-2.6.2-init2.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -42,6 +45,7 @@ IBM zSeries.
 %patch0 -p1 -b .version
 %patch1 -p1 -b .init
 %patch2 -p1 -b .rng-perf
+%patch3 -p1 -b .init2
 
 sh ./bootstrap.sh
 
@@ -75,6 +79,10 @@ rm $RPM_BUILD_ROOT%{_libdir}/libica.la
 
 
 %changelog
+* Tue Nov 22 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-4.1
+- Fix MSA level detection (#1397736)
+- Resolves: #1397736
+
 * Fri Aug 12 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-4
 - Rebuild
 - Related: #1360835
