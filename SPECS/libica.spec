@@ -1,21 +1,14 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
-Version: 2.6.2
-Release: 4%{?dist}.1
+Version: 3.0.2
+Release: 2%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: http://sourceforge.net/projects/opencryptoki/
 Source0: http://downloads.sourceforge.net/opencryptoki/%{name}-%{version}.tgz
-# soname backwards compatibility
-Patch0: %{name}-2.6-version.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1340719
-Patch1: %{name}-2.6.2-init.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1360835
-# backported from https://sourceforge.net/p/opencryptoki/libica/ci/3bcd3efb0aff364515ab9b3c39dd68fbbb1534d0/
-Patch2: %{name}-2.6.2-rng-perf.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1395393
-# https://sourceforge.net/p/opencryptoki/libica/ci/eeb40e5aea7dd36580629e6b17cd7f03fb62549c/
-Patch3: %{name}-2.6.2-init2.patch
+Source1: ax_pthread.m4
+# https://sourceforge.net/p/opencryptoki/mailman/message/35601508/
+Patch0: %{name}-3.0.1-tests.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -41,24 +34,32 @@ IBM zSeries.
 
 %prep
 %setup -q -n %{name}-%{version}
+cp -p %{SOURCE1} ./acinclude.m4
 
-%patch0 -p1 -b .version
-%patch1 -p1 -b .init
-%patch2 -p1 -b .rng-perf
-%patch3 -p1 -b .init2
+%patch0 -p1
 
 sh ./bootstrap.sh
 
 
 %build
-%configure --disable-static
-# paralell make doesn't work
-make AM_CFLAGS="-fno-strict-aliasing"
+%configure --disable-static --enable-fips --enable-testcases
+make %{?_smp_mflags}
 
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
 rm $RPM_BUILD_ROOT%{_libdir}/libica.la
+
+
+%check
+# mock doesn't provide the device, so check here
+# https://github.com/rpm-software-management/mock/issues/33
+if [ -c /dev/hwrng -o -c /dev/prandom ]; then
+    pushd src/tests
+    LD_LIBRARY_PATH=../.libs PATH=..:$PATH ./suite.run -v
+    cat suite.out
+    popd
+fi
 
 
 %post -p /sbin/ldconfig
@@ -70,7 +71,7 @@ rm $RPM_BUILD_ROOT%{_libdir}/libica.la
 %doc AUTHORS LICENSE
 %{_bindir}/icainfo
 %{_bindir}/icastats
-%{_libdir}/libica-2.0.so
+%{_libdir}/libica.so.*
 %{_mandir}/man1/*.1*
 
 %files devel
@@ -79,9 +80,19 @@ rm $RPM_BUILD_ROOT%{_libdir}/libica.la
 
 
 %changelog
-* Tue Nov 22 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-4.1
-- Fix MSA level detection (#1397736)
-- Resolves: #1397736
+* Tue Apr 18 2017 Dan Horák <dhorak@redhat.com> - 3.0.2-2
+- update BR
+- Related: #1391558
+
+* Wed Jan 18 2017 Dan Horák <dhorak@redhat.com> - 3.0.2-1
+- Updated to 3.0.2 (#1391558)
+- Enable FIPS support (#1380785)
+- Update DRBG-SHA-512 upstream tests (#1382693)
+- Resolves: #1391558, #1380785, #1382693
+
+* Tue Nov 22 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-5
+- Fix MSA level detection (#1395393)
+- Resolves: #1395393
 
 * Fri Aug 12 2016 Dan Horák <dhorak@redhat.com> - 2.6.2-4
 - Rebuild
