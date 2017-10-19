@@ -1,0 +1,16 @@
+---
+ src/include/s390_aes.h |    3 +++
+ 1 file changed, 3 insertions(+)
+
+--- a/src/include/s390_aes.h
++++ b/src/include/s390_aes.h
+@@ -110,6 +110,9 @@ static inline int s390_aes_ctr(unsigned
+ 
+ 	int rc = 0;
+ 
++	if (data_length == 0)
++		return 0;
++
+ 	if (data_length <= AES_BLOCK_SIZE) {
+ 		/* short message handling */
+ 		rc = s390_aes_ctrlist(fc, data_length, in_data, ctr,
