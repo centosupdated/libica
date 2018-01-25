@@ -1,7 +1,7 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
 Version: 3.0.2
-Release: 2%{?dist}.1
+Release: 2%{?dist}.2
 License: CPL
 Group: System Environment/Libraries
 URL: http://sourceforge.net/projects/opencryptoki/
@@ -18,6 +18,10 @@ Patch2: %{name}-3.0.2-02-fix-aes-ccm-encrypt-code-path.patch
 Patch3: %{name}-3.0.2-03-fix-aes-ctr.patch
 # https://github.com/opencryptoki/libica/commit/089670367c8f645fcf5e4f8e59640877d2400ce4
 Patch4: %{name}-3.0.2-04-fix-aes-gcm-to-allow-zero-pt-ct-length.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1491494
+# https://bugzilla.redhat.com/show_bug.cgi?id=1521064 (7.4.z)
+# https://github.com/opencryptoki/libica/commit/65357d865b3b32537fa8d4efdef88947477b000f
+Patch5: %{name}-3.0.2-remove-locking-callback.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -50,6 +54,7 @@ cp -p %{SOURCE1} ./acinclude.m4
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
 
 sh ./bootstrap.sh
 
@@ -93,6 +98,10 @@ fi
 
 
 %changelog
+* Tue Nov 21 2017 Dan Horák <dhorak@redhat.com> - 3.0.2-2.2
+- fix possible segfault on cleanup (#1521064)
+- Resolves: #1521064
+
 * Fri Sep 22 2017 Dan Horák <dhorak@redhat.com> - 3.0.2-2.1
 - fix computation of tag values in AES-GCM/CCM (#1494352)
 - Resolves: #1494352
