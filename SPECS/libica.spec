@@ -1,27 +1,12 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
-Version: 3.0.2
-Release: 2%{?dist}.2
+Version: 3.2.0
+Release: 3%{?dist}
 License: CPL
 Group: System Environment/Libraries
-URL: http://sourceforge.net/projects/opencryptoki/
-Source0: http://downloads.sourceforge.net/opencryptoki/%{name}-%{version}.tgz
+URL: https://github.com/opencryptoki/
+Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}.tar.gz#/%{name}-%{version}.tgz
 Source1: ax_pthread.m4
-# https://sourceforge.net/p/opencryptoki/mailman/message/35601508/
-Patch0: %{name}-3.0.1-tests.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1490830
-# https://github.com/opencryptoki/libica/commit/b95a9fd29fbdab9fd201c8f347bd4710d1811ada
-Patch1: %{name}-3.0.2-01-fix-old-aes-gcm-decrypt-code-path.patch
-# https://github.com/opencryptoki/libica/commit/d901d1c06b1a5e3717907e3a8b32d4bb8f3cc03b
-Patch2: %{name}-3.0.2-02-fix-aes-ccm-encrypt-code-path.patch
-# https://github.com/opencryptoki/libica/commit/6b9da36a0e616025bc80615d66ba735ec558e263
-Patch3: %{name}-3.0.2-03-fix-aes-ctr.patch
-# https://github.com/opencryptoki/libica/commit/089670367c8f645fcf5e4f8e59640877d2400ce4
-Patch4: %{name}-3.0.2-04-fix-aes-gcm-to-allow-zero-pt-ct-length.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1491494
-# https://bugzilla.redhat.com/show_bug.cgi?id=1521064 (7.4.z)
-# https://github.com/opencryptoki/libica/commit/65357d865b3b32537fa8d4efdef88947477b000f
-Patch5: %{name}-3.0.2-remove-locking-callback.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -49,13 +34,6 @@ IBM zSeries.
 %setup -q -n %{name}-%{version}
 cp -p %{SOURCE1} ./acinclude.m4
 
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-
 sh ./bootstrap.sh
 
 
@@ -67,6 +45,13 @@ make %{?_smp_mflags}
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
 rm $RPM_BUILD_ROOT%{_libdir}/libica.la
+
+# fixes https://bugzilla.redhat.com/show_bug.cgi?id=1507431
+mkdir -p $RPM_BUILD_ROOT/usr/lib/modules-load.d
+cat > $RPM_BUILD_ROOT/usr/lib/modules-load.d/%{name}.conf << EOF
+# needed for FIPS enabled libica
+prng
+EOF
 
 
 %check
@@ -87,6 +72,7 @@ fi
 
 %files
 %doc AUTHORS LICENSE
+/usr/lib/modules-load.d/%{name}.conf
 %{_bindir}/icainfo
 %{_bindir}/icastats
 %{_libdir}/libica.so.*
@@ -98,13 +84,20 @@ fi
 
 
 %changelog
-* Tue Nov 21 2017 Dan Horák <dhorak@redhat.com> - 3.0.2-2.2
-- fix possible segfault on cleanup (#1521064)
-- Resolves: #1521064
+* Tue Dec 05 2017 Dan Horák <dhorak@redhat.com> - 3.2.0-3
+- fix the module load file (Related #1507431)
 
-* Fri Sep 22 2017 Dan Horák <dhorak@redhat.com> - 3.0.2-2.1
-- fix computation of tag values in AES-GCM/CCM (#1494352)
-- Resolves: #1494352
+* Mon Oct 30 2017 Dan Horák <dhorak@redhat.com> - 3.2.0-2
+- ensure prng module is loaded (#1507431)
+- Resolves: #1507431
+
+* Tue Sep 26 2017 Dan Horák <dhorak@redhat.com> - 3.2.0-1
+- Updated to 3.2.0
+- Resolves: #1376836
+
+* Tue Sep 19 2017 Dan Horák <dhorak@redhat.com> - 3.1.1-1
+- Updated to 3.1.1
+- Resolves: #1376837, #1376838, #1490830
 
 * Tue Apr 18 2017 Dan Horák <dhorak@redhat.com> - 3.0.2-2
 - update BR
