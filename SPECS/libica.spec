@@ -1,12 +1,13 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
-Version: 3.2.0
+Version: 3.3.3
 Release: 3%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}.tar.gz#/%{name}-%{version}.tgz
-Source1: ax_pthread.m4
+# https://github.com/opencryptoki/libica/commit/524659f8e042aed45015e1aca930a3cfe5ffa628
+Patch0: %{name}-3.3.3-noexecstack.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -32,13 +33,13 @@ IBM zSeries.
 
 %prep
 %setup -q -n %{name}-%{version}
-cp -p %{SOURCE1} ./acinclude.m4
+%patch0 -p1 -b .noexecstack
 
 sh ./bootstrap.sh
 
 
 %build
-%configure --disable-static --enable-fips --enable-testcases
+%configure --disable-static --enable-fips
 make %{?_smp_mflags}
 
 
@@ -53,15 +54,15 @@ cat > $RPM_BUILD_ROOT/usr/lib/modules-load.d/%{name}.conf << EOF
 prng
 EOF
 
+# remove wrong docdir
+rm -rf $RPM_BUILD_ROOT%{_docdir}/%{name}
+
 
 %check
 # mock doesn't provide the device, so check here
 # https://github.com/rpm-software-management/mock/issues/33
 if [ -c /dev/hwrng -o -c /dev/prandom ]; then
-    pushd src/tests
-    LD_LIBRARY_PATH=../.libs PATH=..:$PATH ./suite.run -v
-    cat suite.out
-    popd
+    make check
 fi
 
 
@@ -71,7 +72,7 @@ fi
 
 
 %files
-%doc AUTHORS LICENSE
+%doc AUTHORS ChangeLog LICENSE
 /usr/lib/modules-load.d/%{name}.conf
 %{_bindir}/icainfo
 %{_bindir}/icastats
@@ -84,6 +85,19 @@ fi
 
 
 %changelog
+* Thu Jul 12 2018 Dan Horák <dhorak@redhat.com> - 3.3.3-3
+- run the new test-suite
+- Resolves: #1600372
+
+* Wed Jun 13 2018 Dan Horák <dhorak@redhat.com> - 3.3.3-2
+- fix executable stack in assembler code
+- remove unneeded ax_pthread.m4
+- Related: #1519393
+
+* Mon Jun 11 2018 Dan Horák <dhorak@redhat.com> - 3.3.3-1
+- Updated to 3.3.3
+- Resolves: #1519393, #1519385, #1519381, #1519375
+
 * Tue Dec 05 2017 Dan Horák <dhorak@redhat.com> - 3.2.0-3
 - fix the module load file (Related #1507431)
 
