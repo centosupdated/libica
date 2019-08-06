@@ -1,13 +1,11 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
-Version: 3.3.3
-Release: 3%{?dist}
+Version: 3.4.0
+Release: 1%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}.tar.gz#/%{name}-%{version}.tgz
-# https://github.com/opencryptoki/libica/commit/524659f8e042aed45015e1aca930a3cfe5ffa628
-Patch0: %{name}-3.3.3-noexecstack.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -33,7 +31,6 @@ IBM zSeries.
 
 %prep
 %setup -q -n %{name}-%{version}
-%patch0 -p1 -b .noexecstack
 
 sh ./bootstrap.sh
 
@@ -85,6 +82,10 @@ fi
 
 
 %changelog
+* Tue Mar 05 2019 Dan Horák <dhorak@redhat.com> - 3.4.0-1
+- Updated to 3.4.0
+- Resolves: #1640683 #1641024
+
 * Thu Jul 12 2018 Dan Horák <dhorak@redhat.com> - 3.3.3-3
 - run the new test-suite
 - Resolves: #1600372
