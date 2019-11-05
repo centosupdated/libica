@@ -1,13 +1,11 @@
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 3.3.3
-Release: 4%{?dist}
+Version: 3.5.0
+Release: 1%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
-# https://github.com/opencryptoki/libica/commit/524659f8e042aed45015e1aca930a3cfe5ffa628
-Patch0: %{name}-3.3.3-noexecstack.patch
 # annotate assembler source
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
 Patch1: %{name}-3.3.3-annotate.patch
@@ -79,6 +77,10 @@ fi
 
 
 %changelog
+* Wed Apr 24 2019 Dan Horák <dhorak@redhat.com> - 3.5.0-1
+- updated to 3.5.0 (#1666621)
+- Resolves: #1666621, #1659428, #1673054
+
 * Fri Sep 21 2018 Dan Horák <dan[at]danny.cz> - 3.3.3-4
 - annotate assembler file (#1630582)
 
