@@ -1,6 +1,6 @@
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 3.5.0
+Version: 3.6.1
 Release: 1%{?dist}
 License: CPL
 Group: System Environment/Libraries
@@ -77,6 +77,14 @@ fi
 
 
 %changelog
+* Tue Nov 26 2019 Dan Horák <dhorak@redhat.com> - 3.6.1-1
+- updated to 3.6.1 (#1772402)
+- Resolves: #1772402
+
+* Tue Nov 05 2019 Dan Horák <dhorak@redhat.com> - 3.6.0-1
+- updated to 3.6.0 (#1726244)
+- Resolves: #1726244, #1723862
+
 * Wed Apr 24 2019 Dan Horák <dhorak@redhat.com> - 3.5.0-1
 - updated to 3.5.0 (#1666621)
 - Resolves: #1666621, #1659428, #1673054
