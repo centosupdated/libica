@@ -1,11 +1,14 @@
 Summary: Library for accessing ICA hardware crypto on IBM zSeries
 Name: libica
 Version: 3.4.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}.tar.gz#/%{name}-%{version}.tgz
+# https://bugzilla.redhat.com/show_bug.cgi?id=1788569
+# https://github.com/opencryptoki/libica/commit/58c1073a585443146332c5a3b5536eb5e6c6493d (backported)
+Patch0: %{name}-3.6.1-counter.patch
 BuildRequires: openssl-devel
 BuildRequires: autoconf automake libtool
 ExclusiveArch: s390 s390x
@@ -31,6 +34,7 @@ IBM zSeries.
 
 %prep
 %setup -q -n %{name}-%{version}
+%patch0 -p1 -b .counters
 
 sh ./bootstrap.sh
 
@@ -82,6 +86,10 @@ fi
 
 
 %changelog
+* Mon Apr 06 2020 Dan Horák <dhorak@redhat.com> - 3.4.0-2
+- fix overflow in icastats counters (#1788569)
+- Resolves: #1788569
+
 * Tue Mar 05 2019 Dan Horák <dhorak@redhat.com> - 3.4.0-1
 - Updated to 3.4.0
 - Resolves: #1640683 #1641024
