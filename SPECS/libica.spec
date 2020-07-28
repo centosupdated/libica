@@ -1,6 +1,6 @@
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 3.6.1
+Version: 3.7.0
 Release: 1%{?dist}
 License: CPL
 Group: System Environment/Libraries
@@ -8,7 +8,7 @@ URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 # annotate assembler source
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
-Patch1: %{name}-3.3.3-annotate.patch
+Patch1: %{name}-3.7.0-annotate.patch
 BuildRequires: gcc
 BuildRequires: openssl-devel
 BuildRequires: autoconf
@@ -77,6 +77,14 @@ fi
 
 
 %changelog
+* Thu May 21 2020 Dan Horák <dhorak@redhat.com> - 3.7.0-1
+- updated to 3.7.0 (#1780299)
+- Resolves: #1780299
+
+* Thu Jan 09 2020 Dan Horák <dhorak@redhat.com> - 3.6.1-2
+- fix overflow in icastats counters (#1789052)
+- Resolves: #1789052
+
 * Tue Nov 26 2019 Dan Horák <dhorak@redhat.com> - 3.6.1-1
 - updated to 3.6.1 (#1772402)
 - Resolves: #1772402
