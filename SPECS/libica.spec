@@ -1,7 +1,7 @@
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
 Version: 3.6.1
-Release: 2%{?dist}
+Release: 2%{?dist}.1
 License: CPL
 Group: System Environment/Libraries
 URL: https://github.com/opencryptoki/
@@ -12,6 +12,9 @@ Patch1: %{name}-3.3.3-annotate.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1789052
 # https://github.com/opencryptoki/libica/commit/58c1073a585443146332c5a3b5536eb5e6c6493d
 Patch2: %{name}-3.6.1-counter.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1847535
+# https://github.com/opencryptoki/libica/commit/db1ad6f64d96c6dba2be5af5a4ecd7ceb8f92cf2
+Patch3: %{name}-3.6.1-key-length.patch
 BuildRequires: gcc
 BuildRequires: openssl-devel
 BuildRequires: autoconf
@@ -80,6 +83,10 @@ fi
 
 
 %changelog
+* Thu Jun 25 2020 Dan Horák <dhorak@redhat.com> - 3.6.1-2.1
+- fix DES and TDES key length (#1847535)
+- Resolves: #1847535
+
 * Thu Jan 09 2020 Dan Horák <dhorak@redhat.com> - 3.6.1-2
 - fix overflow in icastats counters (#1789052)
 - Resolves: #1789052
