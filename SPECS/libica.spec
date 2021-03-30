@@ -1,14 +1,17 @@
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
 Version: 3.7.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 # annotate assembler source
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
-Patch1: %{name}-3.7.0-annotate.patch
+Patch0: %{name}-3.7.0-annotate.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1857130
+# https://github.com/opencryptoki/libica/pull/46
+Patch1: %{name}-3.7.0-fips.patch
 BuildRequires: gcc
 BuildRequires: openssl-devel
 BuildRequires: autoconf
@@ -77,6 +80,10 @@ fi
 
 
 %changelog
+* Mon Jul 20 2020 Dan Horák <dhorak@redhat.com> - 3.7.0-2
+- fix FIPS integrity validation (#1857130)
+- Resolves: #1857130
+
 * Thu May 21 2020 Dan Horák <dhorak@redhat.com> - 3.7.0-1
 - updated to 3.7.0 (#1780299)
 - Resolves: #1780299
