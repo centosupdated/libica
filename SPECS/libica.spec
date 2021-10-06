@@ -1,18 +1,24 @@
+%global with_fips 1
+
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 3.7.0
-Release: 2%{?dist}
+Version: 3.8.0
+Release: 1%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 # annotate assembler source
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
-Patch0: %{name}-3.7.0-annotate.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1857130
-# https://github.com/opencryptoki/libica/pull/46
-Patch1: %{name}-3.7.0-fips.patch
+Patch0: %{name}-3.8.0-annotate.patch
+# https://github.com/opencryptoki/libica/commit/a70dfe13b7dd2914ad29175ae026284bd5461e0e
+Patch1: %{name}-3.8.0-configure.patch
+# https://github.com/opencryptoki/libica/issues/62
+Patch2: %{name}-3.8.0-hmac.patch
+# https://github.com/opencryptoki/libica/pull/67
+Patch3: %{name}-3.8.0-free.patch
 BuildRequires: gcc
+BuildRequires: openssl
 BuildRequires: openssl-devel
 BuildRequires: autoconf
 BuildRequires: automake
@@ -43,13 +49,19 @@ sh ./bootstrap.sh
 
 
 %build
-%configure --disable-static --enable-fips
+%configure --disable-static \
+%if %{with_fips}
+    --enable-fips
+%else
+    --disable-fips
+%endif
 make %{?_smp_mflags}
 
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
-rm $RPM_BUILD_ROOT%{_libdir}/libica.la
+rm %{buildroot}%{_libdir}/libica*.la
+rm %{buildroot}%{_pkgdocdir}/{INSTALL,README.md}
 
 
 %check
@@ -64,22 +76,42 @@ fi
 
 %postun -p /sbin/ldconfig
 
+%if %{with_fips}
+%define __spec_install_post \
+    %{?__debug_package:%{__debug_install_post}} \
+    %{__arch_install_post} \
+    %{__os_install_post} \
+    make fipsinstall DESTDIR=%{buildroot}
+    %{nil}
+%endif
 
 %files
 %doc AUTHORS LICENSE ChangeLog
-%exclude %{_pkgdocdir}/{INSTALL,README.md}
 %{_bindir}/icainfo
+%{_bindir}/icainfo-cex
 %{_bindir}/icastats
+%if %{with_fips}
+%{_libdir}/.libica.*.hmac
+%{_libdir}/.libica-cex.*.hmac
+%endif
 %{_libdir}/libica.so.*
+%{_libdir}/libica-cex.so.*
 %{_mandir}/man1/icainfo.1*
+%{_mandir}/man1/icainfo-cex.1*
 %{_mandir}/man1/icastats.1*
 
 %files devel
 %{_includedir}/*
 %{_libdir}/libica.so
+%{_libdir}/libica-cex.so
 
 
 %changelog
+* Thu Jul 08 2021 Dan Horák <dhorak@redhat.com> - 3.8.0-1
+- updated to 3.8.0 (#1919224)
+- make software fallback call to openSSL/libcrypto (#1922205)
+- Resolves: #1919224 #1922205
+
 * Mon Jul 20 2020 Dan Horák <dhorak@redhat.com> - 3.7.0-2
 - fix FIPS integrity validation (#1857130)
 - Resolves: #1857130
