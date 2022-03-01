@@ -1,24 +1,18 @@
-# generally broken in 3.8.0 and also not ready for OpenSSL 3.0
-# https://github.com/opencryptoki/libica/issues/58
-# https://github.com/opencryptoki/libica/issues/62
-%global with_fips 0
+%global with_fips 1
 
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 3.8.0
-Release: 3%{?dist}
+Version: 4.0.0
+Release: 1%{?dist}
 License: CPL
 URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 # annotate assembler source
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
 # https://github.com/opencryptoki/libica/pull/24
-Patch0: %{name}-3.8.0-annotate.patch
-# https://github.com/opencryptoki/libica/commit/a70dfe13b7dd2914ad29175ae026284bd5461e0e
-Patch1: %{name}-3.8.0-configure.patch
-# https://github.com/opencryptoki/libica/issues/61
-# temporarily disable (OpenSSL 3.0)
-Patch2: %{name}-3.8.0-no-eddsa-test.patch
+Patch0: %{name}-4.0.0-annotate.patch
+# post GA fixes, includes HMAC calculation
+Patch1: %{name}-4.0.0-fixes.patch
 BuildRequires: gcc
 BuildRequires: openssl-devel
 BuildRequires: openssl
@@ -76,6 +70,14 @@ if [ -c /dev/hwrng -o -c /dev/prandom ]; then
     make check
 fi
 
+%if %{with_fips}
+%define __spec_install_post \
+    %{?__debug_package:%{__debug_install_post}} \
+    %{__arch_install_post} \
+    %{__os_install_post} \
+    make fipsinstall DESTDIR=%{buildroot}
+    %{nil}
+%endif
 
 %files
 %doc AUTHORS LICENSE ChangeLog
@@ -83,6 +85,11 @@ fi
 %{_bindir}/icainfo-cex
 %{_bindir}/icastats
 %if %{with_fips}
+%if 0%{?fedora} >= 36 || 0%{?rhel} >= 9
+# openssl 3.0 is available since Fedora 36 and RHEL 9
+%dir %{_sysconfdir}/libica
+%{_sysconfdir}/libica/openssl3-fips.cnf
+%endif
 %{_libdir}/.libica.*.hmac
 %{_libdir}/.libica-cex.*.hmac
 %endif
@@ -99,6 +106,10 @@ fi
 
 
 %changelog
+* Tue Feb 01 2022 Dan Horák <dan[at]danny.cz> - 4.0.0-1
+- updated to 4.0.0 (#2040237)
+- Resolves: #2040237
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 3.8.0-3
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
