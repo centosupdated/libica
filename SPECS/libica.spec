@@ -2,7 +2,7 @@
 
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 3.8.0
+Version: 3.9.0
 Release: 1%{?dist}
 License: CPL
 Group: System Environment/Libraries
@@ -11,12 +11,8 @@ Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{v
 # annotate assembler source
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
 Patch0: %{name}-3.8.0-annotate.patch
-# https://github.com/opencryptoki/libica/commit/a70dfe13b7dd2914ad29175ae026284bd5461e0e
-Patch1: %{name}-3.8.0-configure.patch
 # https://github.com/opencryptoki/libica/issues/62
-Patch2: %{name}-3.8.0-hmac.patch
-# https://github.com/opencryptoki/libica/pull/67
-Patch3: %{name}-3.8.0-free.patch
+Patch1: %{name}-3.9.0-hmac.patch
 BuildRequires: gcc
 BuildRequires: openssl
 BuildRequires: openssl-devel
@@ -107,6 +103,10 @@ fi
 
 
 %changelog
+* Tue Feb 08 2022 Dan Horák <dhorak@redhat.com> - 3.9.0-1
+- updated to 3.9.0 (#1984972)
+- Resolves: #1984972
+
 * Thu Jul 08 2021 Dan Horák <dhorak@redhat.com> - 3.8.0-1
 - updated to 3.8.0 (#1919224)
 - make software fallback call to openSSL/libcrypto (#1922205)
