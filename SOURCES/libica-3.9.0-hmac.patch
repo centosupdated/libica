@@ -14,30 +14,6 @@ Signed-off-by: Joerg Schmidbauer <jschmidb@de.ibm.com>
  src/Makefile.am | 8 +++++++-
  2 files changed, 11 insertions(+), 6 deletions(-)
 
-diff --git a/Makefile.am b/Makefile.am
-index c86cdd3..55de3b2 100644
---- a/Makefile.am
-+++ b/Makefile.am
-@@ -17,11 +17,8 @@ coverage: check
- 	cd ${top_builddir}/src && gcov .libs/*.gcda
- 
- if ICA_FIPS
--install-data-hook:
--	$(INSTALL) -m 0444 ${top_builddir}/src/.libs/.libica.so.$(VERSION).hmac $(DESTDIR)$(libdir)
--	cd $(DESTDIR)$(libdir) && ln -sf .libica.so.$(VERSION).hmac .libica.so.$(MAJOR).hmac
--	$(INSTALL) -m 0444 ${top_builddir}/src/.libs/.libica-cex.so.$(VERSION).hmac $(DESTDIR)$(libdir)
--	cd $(DESTDIR)$(libdir) && ln -sf .libica-cex.so.$(VERSION).hmac .libica-cex.so.$(MAJOR).hmac
-+fipsinstall:
-+	 $(AM_V_GEN)$(MAKE) -C src fipsinstall
- 
- uninstall-hook:
- 	rm -f $(DESTDIR)$(libdir)/.libica.so.$(MAJOR).hmac
-@@ -30,3 +27,5 @@ uninstall-hook:
- 	rm -f $(DESTDIR)$(libdir)/.libica-cex.so.$(VERSION).hmac
- endif
- 
-+.PHONY: fipsinstall
-+
 diff --git a/src/Makefile.am b/src/Makefile.am
 index 4a1ef14..5367d49 100644
 --- a/src/Makefile.am
@@ -64,3 +40,25 @@ index 4a1ef14..5367d49 100644
 -- 
 2.29.2.windows.2
 
+diff -up libica-3.9.0/Makefile.am.orig libica-3.9.0/Makefile.am
+--- libica-3.9.0/Makefile.am.orig	2022-02-08 09:50:48.320207446 +0100
++++ libica-3.9.0/Makefile.am	2022-02-08 09:51:25.945624410 +0100
+@@ -17,11 +17,8 @@ coverage: check
+ 	cd ${top_builddir}/src && gcov .libs/*.gcda
+ 
+ if ICA_FIPS
+-install-data-hook:
+-	$(INSTALL) -m 0444 ${top_builddir}/src/.libs/.libica.so.$(VERSION).hmac $(DESTDIR)$(libdir)
+-	cd $(DESTDIR)$(libdir) && ln -sf .libica.so.$(VERSION).hmac .libica.so.$(MAJOR).hmac
+-	$(INSTALL) -m 0444 ${top_builddir}/src/.libs/.libica-cex.so.$(VERSION).hmac $(DESTDIR)$(libdir)
+-	cd $(DESTDIR)$(libdir) && ln -sf .libica-cex.so.$(VERSION).hmac .libica-cex.so.$(MAJOR).hmac
++fipsinstall:
++	$(AM_V_GEN)$(MAKE) -C src fipsinstall
+ if ICA_OPENSSL3
+ 	test -f $(DESTDIR)$(sysconfdir)/libica || $(MKDIR_P) $(DESTDIR)$(sysconfdir)/libica
+ 	test -f $(DESTDIR)$(sysconfdir)/libica/openssl3-fips.cnf || $(INSTALL) -m 644 ${top_builddir}/src/openssl3-fips.cnf $(DESTDIR)$(sysconfdir)/libica/openssl3-fips.cnf || true
+@@ -38,3 +35,4 @@ if ICA_OPENSSL3
+ endif
+ endif
+ 
++.PHONY: fipsinstall
