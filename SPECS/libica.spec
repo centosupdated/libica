@@ -1,8 +1,10 @@
 %global with_fips 1
+# workaround to keep ABI/soname stable at major version 3
+%global fakeversion 3:99:1
 
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 3.9.0
+Version: 4.0.2
 Release: 1%{?dist}
 License: CPL
 Group: System Environment/Libraries
@@ -10,9 +12,10 @@ URL: https://github.com/opencryptoki/
 Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{version}.tar.gz
 # annotate assembler source
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
-Patch0: %{name}-3.8.0-annotate.patch
-# https://github.com/opencryptoki/libica/issues/62
-Patch1: %{name}-3.9.0-hmac.patch
+Patch0: %{name}-4.0.1-annotate.patch
+# revert ABI to 3.x
+# reverted commit 4a3a77232ee85cf9f4eb7ac2d366b613013b9048
+Patch1: %{name}-4.0.1-revert-abi.patch
 BuildRequires: gcc
 BuildRequires: openssl
 BuildRequires: openssl-devel
@@ -51,11 +54,11 @@ sh ./bootstrap.sh
 %else
     --disable-fips
 %endif
-make %{?_smp_mflags}
+make %{?_smp_mflags} VERSION=%{fakeversion}
 
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+make install DESTDIR=$RPM_BUILD_ROOT VERSION=%{fakeversion}
 rm %{buildroot}%{_libdir}/libica*.la
 rm %{buildroot}%{_pkgdocdir}/{INSTALL,README.md}
 
@@ -77,7 +80,7 @@ fi
     %{?__debug_package:%{__debug_install_post}} \
     %{__arch_install_post} \
     %{__os_install_post} \
-    make fipsinstall DESTDIR=%{buildroot}
+    make fipsinstall DESTDIR=%{buildroot} VERSION=%{fakeversion}
     %{nil}
 %endif
 
@@ -103,6 +106,14 @@ fi
 
 
 %changelog
+* Thu Jun 30 2022 Dan Horák <dhorak@redhat.com> - 4.0.2-1
+- updated to 4.0.2 (#2101766)
+- Resolves: #2101766
+
+* Tue Mar 22 2022 Dan Horák <dhorak@redhat.com> - 4.0.1-1
+- updated to 4.0.1 (#2043843)
+- Resolves: #2043843 #2043904
+
 * Tue Feb 08 2022 Dan Horák <dhorak@redhat.com> - 3.9.0-1
 - updated to 3.9.0 (#1984972)
 - Resolves: #1984972
