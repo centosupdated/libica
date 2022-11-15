@@ -2,7 +2,7 @@
 
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 4.0.0
+Version: 4.0.2
 Release: 1%{?dist}
 License: CPL
 URL: https://github.com/opencryptoki/
@@ -11,8 +11,9 @@ Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{v
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
 # https://github.com/opencryptoki/libica/pull/24
 Patch0: %{name}-4.0.0-annotate.patch
-# post GA fixes, includes HMAC calculation
-Patch1: %{name}-4.0.0-fixes.patch
+# FIPS openssl config is not needed on RHEL/Fedora
+# https://bugzilla.redhat.com/show_bug.cgi?id=2084097
+Patch1: %{name}-no-fips-config.patch
 BuildRequires: gcc
 BuildRequires: openssl-devel
 BuildRequires: openssl
@@ -86,9 +87,7 @@ fi
 %{_bindir}/icastats
 %if %{with_fips}
 %if 0%{?fedora} >= 36 || 0%{?rhel} >= 9
-# openssl 3.0 is available since Fedora 36 and RHEL 9
-%dir %{_sysconfdir}/libica
-%{_sysconfdir}/libica/openssl3-fips.cnf
+%exclude %{_sysconfdir}/libica/openssl3-fips.cnf
 %endif
 %{_libdir}/.libica.*.hmac
 %{_libdir}/.libica-cex.*.hmac
@@ -106,6 +105,18 @@ fi
 
 
 %changelog
+* Thu Jun 30 2022 Dan Horák <dhorak@redhat.com> - 4.0.2-1
+- updated to 4.0.2 (#2101767)
+- Resolves: #2101767
+
+* Mon May 16 2022 Dan Horák <dhorak@redhat.com> - 4.0.1-2
+- fix running in FIPS mode (#2084097)
+- Resolves: #2084097
+
+* Thu May 12 2022 Dan Horák <dhorak@redhat.com> - 4.0.1-1
+- updated to 4.0.1 (#2044178)
+- Resolves: #2044178 #2044174
+
 * Tue Feb 01 2022 Dan Horák <dan[at]danny.cz> - 4.0.0-1
 - updated to 4.0.0 (#2040237)
 - Resolves: #2040237
