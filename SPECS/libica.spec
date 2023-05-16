@@ -4,8 +4,8 @@
 
 Summary: Library for accessing ICA hardware crypto on IBM z Systems
 Name: libica
-Version: 4.0.2
-Release: 1%{?dist}
+Version: 4.1.1
+Release: 2%{?dist}
 License: CPL
 Group: System Environment/Libraries
 URL: https://github.com/opencryptoki/
@@ -14,8 +14,12 @@ Source0: https://github.com/opencryptoki/%{name}/archive/v%{version}/%{name}-%{v
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630582
 Patch0: %{name}-4.0.1-annotate.patch
 # revert ABI to 3.x
-# reverted commit 4a3a77232ee85cf9f4eb7ac2d366b613013b9048
-Patch1: %{name}-4.0.1-revert-abi.patch
+# - reverted commit 4a3a77232ee85cf9f4eb7ac2d366b613013b9048
+# - partial revert of commit 56b9ac0669e4d204ecb3f23e5404c2351cca96a2
+Patch1: %{name}-4.1.1-revert-abi.patch
+# fix permissions for shared memory segments
+# https://bugzilla.redhat.com/show_bug.cgi?id=2167363
+Patch2: %{name}-4.1.1-shmem.patch
 BuildRequires: gcc
 BuildRequires: openssl
 BuildRequires: openssl-devel
@@ -106,6 +110,14 @@ fi
 
 
 %changelog
+* Tue Feb 07 2023 Dan Horák <dhorak@redhat.com> - 4.1.1-2
+- fix permissions for shared memory segments (#2167363)
+- Resolves: #2167363
+
+* Tue Oct 25 2022 Dan Horák <dhorak@redhat.com> - 4.1.1-1
+- updated to 4.1.1 (#2110375)
+- Resolves: #2110375
+
 * Thu Jun 30 2022 Dan Horák <dhorak@redhat.com> - 4.0.2-1
 - updated to 4.0.2 (#2101766)
 - Resolves: #2101766
